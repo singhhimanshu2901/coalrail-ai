@@ -1,0 +1,182 @@
+[
+  {
+    "rake_id": "RK001",
+    "capacity_tonnes": 3000,
+    "status": "En Route",
+    "current_location": "Yard-A"
+  },
+  {
+    "rake_id": "RK002",
+    "capacity_tonnes": 3000,
+    "status": "En Route",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK003",
+    "capacity_tonnes": 3000,
+    "status": "Available",
+    "current_location": "Junction-1"
+  },
+  {
+    "rake_id": "RK004",
+    "capacity_tonnes": 3000,
+    "status": "En Route",
+    "current_location": "Yard-A"
+  },
+  {
+    "rake_id": "RK005",
+    "capacity_tonnes": 3000,
+    "status": "Loading",
+    "current_location": "Junction-1"
+  },
+  {
+    "rake_id": "RK006",
+    "capacity_tonnes": 4000,
+    "status": "Available",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK007",
+    "capacity_tonnes": 3500,
+    "status": "Available",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK008",
+    "capacity_tonnes": 4000,
+    "status": "Loading",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK009",
+    "capacity_tonnes": 3000,
+    "status": "Available",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK010",
+    "capacity_tonnes": 3500,
+    "status": "En Route",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK011",
+    "capacity_tonnes": 4000,
+    "status": "Available",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK012",
+    "capacity_tonnes": 4000,
+    "status": "Available",
+    "current_location": "Yard-A"
+  },
+  {
+    "rake_id": "RK013",
+    "capacity_tonnes": 2500,
+    "status": "Available",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK014",
+    "capacity_tonnes": 4000,
+    "status": "En Route",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK015",
+    "capacity_tonnes": 4000,
+    "status": "En Route",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK016",
+    "capacity_tonnes": 3500,
+    "status": "Idle",
+    "current_location": "Yard-A"
+  },
+  {
+    "rake_id": "RK017",
+    "capacity_tonnes": 2500,
+    "status": "En Route",
+    "current_location": "Mine-Loop"
+  },
+  {
+    "rake_id": "RK018",
+    "capacity_tonnes": 3500,
+    "status": "Loading",
+    "current_location": "Junction-1"
+  },
+  {
+    "rake_id": "RK019",
+    "capacity_tonnes": 2500,
+    "status": "Available",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK020",
+    "capacity_tonnes": 4000,
+    "status": "Available",
+    "current_location": "Junction-1"
+  },
+  {
+    "rake_id": "RK021",
+    "capacity_tonnes": 3000,
+    "status": "En Route",
+    "current_location": "Yard-A"
+  },
+  {
+    "rake_id": "RK022",
+    "capacity_tonnes": 3500,
+    "status": "Loading",
+    "current_location": "Mine-Loop"
+  },
+  {
+    "rake_id": "RK023",
+    "capacity_tonnes": 3000,
+    "status": "Available",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK024",
+    "capacity_tonnes": 2500,
+    "status": "En Route",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK025",
+    "capacity_tonnes": 2500,
+    "status": "Available",
+    "current_location": "Junction-1"
+  },
+  {
+    "rake_id": "RK026",
+    "capacity_tonnes": 3500,
+    "status": "Available",
+    "current_location": "Yard-B"
+  },
+  {
+    "rake_id": "RK027",
+    "capacity_tonnes": 2500,
+    "status": "Available",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK028",
+    "capacity_tonnes": 2500,
+    "status": "Idle",
+    "current_location": "Mine-Loop"
+  },
+  {
+    "rake_id": "RK029",
+    "capacity_tonnes": 3000,
+    "status": "Available",
+    "current_location": "Junction-2"
+  },
+  {
+    "rake_id": "RK030",
+    "capacity_tonnes": 3000,
+    "status": "Available",
+    "current_location": "Mine-Loop"
+  }
+]

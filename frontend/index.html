@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CoalRail AI — Control Room</title>
+<link href="vendor/fonts.css" rel="stylesheet">
+<script src="vendor/chart.umd.min.js"></script>
+<style>
+:root{
+  --void:#090c11;
+  --panel:#11161f;
+  --panel-raised:#161c27;
+  --panel-hi:#1c2330;
+  --line:#242c3a;
+  --line-soft:#1a2130;
+  --text:#e9edf4;
+  --muted:#8695ab;
+  --muted-dim:#5b6a7a;
+  --amber:#f2a93b;
+  --amber-dim:#8a6423;
+  --green:#35d399;
+  --red:#f14c4c;
+  --blue:#4fa3f7;
+  --font-display:'Oswald',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--void);color:var(--text);font-family:var(--font-body);height:100%;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+a{color:inherit;}
+button{font-family:inherit;}
+
+/* ===== Layout shell ===== */
+.shell{display:grid;grid-template-columns:230px 1fr;grid-template-rows:64px 1fr;grid-template-areas:"header header" "nav main";min-height:100vh;}
+.header{grid-area:header;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1118,#0a0d13);}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-mark{width:34px;height:34px;border-radius:6px;background:linear-gradient(145deg,var(--amber),#c9821f);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;color:#1a1200;font-size:15px;letter-spacing:-0.5px;box-shadow:0 0 18px rgba(242,169,59,0.35);}
+.brand-text{font-family:var(--font-display);font-weight:600;font-size:19px;letter-spacing:0.5px;}
+.brand-text small{display:block;font-family:var(--font-mono);font-weight:400;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px;}
+.header-right{display:flex;align-items:center;gap:18px;font-family:var(--font-mono);font-size:12px;color:var(--muted);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 8px var(--green);}
+.clock{color:var(--text);font-size:13px;letter-spacing:1px;}
+.sim-badge{font-family:var(--font-mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-dim);padding:3px 8px;border-radius:3px;background:rgba(242,169,59,0.06);}
+
+/* ===== Nav ===== */
+.nav{grid-area:nav;border-right:1px solid var(--line);background:var(--panel);padding:14px 0;overflow-y:auto;}
+.nav-section{padding:0 16px;margin-top:14px;margin-bottom:6px;font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted-dim);}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:13.5px;color:var(--muted);cursor:pointer;border-left:2px solid transparent;transition:all .12s;}
+.nav-item:hover{color:var(--text);background:var(--panel-raised);}
+.nav-item.active{color:var(--text);border-left-color:var(--amber);background:var(--panel-hi);}
+.nav-item .dot{width:5px;height:5px;border-radius:50%;background:var(--muted-dim);}
+.nav-item.active .dot{background:var(--amber);box-shadow:0 0 6px var(--amber);}
+.nav-num{font-family:var(--font-mono);font-size:10.5px;color:var(--muted-dim);width:16px;}
+
+/* ===== Main ===== */
+.main{grid-area:main;padding:24px 28px 60px;overflow-y:auto;}
+.view{display:none;}
+.view.active{display:block;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+.view-title{font-family:var(--font-display);font-size:24px;font-weight:600;letter-spacing:0.3px;margin:0 0 4px;}
+.view-sub{color:var(--muted);font-size:13px;margin:0 0 22px;max-width:760px;line-height:1.5;}
+
+.grid{display:grid;gap:16px;}
+.grid-2{grid-template-columns:1fr 1fr;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:1100px){.grid-3,.grid-4{grid-template-columns:repeat(2,1fr);}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;}
+.panel-title{font-family:var(--font-mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;}
+
+/* ===== Flap KPI board (signature element) ===== */
+.flapboard{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.flap{background:#05070a;border:1px solid var(--line);border-radius:6px;padding:16px 16px 14px;position:relative;overflow:hidden;}
+.flap::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--amber-dim),transparent);}
+.flap-label{font-family:var(--font-mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.flap-value{font-family:var(--font-mono);font-size:30px;font-weight:600;color:var(--amber);letter-spacing:1px;line-height:1;}
+.flap-value.green{color:var(--green);}
+.flap-value.blue{color:var(--blue);}
+.flap-sub{font-size:11px;color:var(--muted-dim);margin-top:6px;font-family:var(--font-mono);}
+
+/* ===== Tables ===== */
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{text-align:left;font-family:var(--font-mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-dim);padding:8px 10px;border-bottom:1px solid var(--line);font-weight:500;}
+td{padding:9px 10px;border-bottom:1px solid var(--line-soft);color:var(--text);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--panel-raised);}
+.mono{font-family:var(--font-mono);}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10.5px;font-family:var(--font-mono);letter-spacing:0.5px;}
+.pill-green{background:rgba(53,211,153,0.12);color:var(--green);border:1px solid rgba(53,211,153,0.3);}
+.pill-red{background:rgba(241,76,76,0.12);color:var(--red);border:1px solid rgba(241,76,76,0.3);}
+.pill-amber{background:rgba(242,169,59,0.12);color:var(--amber);border:1px solid rgba(242,169,59,0.3);}
+.stockbar{width:100%;height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:5px;}
+.stockbar-fill{height:100%;border-radius:3px;}
+
+/* ===== Buttons ===== */
+.btn{font-family:var(--font-body);font-weight:600;font-size:13px;padding:10px 18px;border-radius:6px;border:1px solid var(--line);background:var(--panel-raised);color:var(--text);cursor:pointer;transition:all .12s;}
+.btn:hover{border-color:var(--muted);}
+.btn-primary{background:linear-gradient(145deg,var(--amber),#c9821f);color:#1a1200;border:none;box-shadow:0 2px 14px rgba(242,169,59,0.25);}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-primary:disabled{opacity:0.5;cursor:default;}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;}
+select,input[type=number],input[type=text]{background:var(--void);border:1px solid var(--line);color:var(--text);padding:8px 10px;border-radius:5px;font-family:var(--font-body);font-size:12.5px;}
+
+/* ===== Network diagram (siding map) ===== */
+.netmap-wrap{background:#05070a;border-radius:8px;padding:10px;}
+.mine-badge{fill:#1a1200;}
+.node-label{font-family:var(--font-mono);font-size:9.5px;fill:var(--muted);}
+.node-value{font-family:var(--font-mono);font-size:9.5px;fill:var(--text);font-weight:600;}
+
+/* ===== Comparison cards ===== */
+.opt-card{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--panel-raised);position:relative;}
+.opt-card.best{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset, 0 0 24px rgba(53,211,153,0.08);}
+.opt-card.best::after{content:"RECOMMENDED";position:absolute;top:-9px;right:14px;background:var(--green);color:#04140d;font-family:var(--font-mono);font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:3px;font-weight:700;}
+.opt-title{font-family:var(--font-display);font-size:15px;margin:0 0 10px;}
+.opt-stat{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line-soft);}
+.opt-stat:last-child{border-bottom:none;}
+.opt-stat b{font-family:var(--font-mono);}
+
+/* ===== Copilot ===== */
+.chat-log{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto;margin-bottom:14px;padding-right:4px;}
+.chat-msg{padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.55;max-width:88%;}
+.chat-msg.user{align-self:flex-end;background:var(--panel-hi);border:1px solid var(--line);}
+.chat-msg.ai{align-self:flex-start;background:rgba(242,169,59,0.06);border:1px solid var(--amber-dim);}
+.chat-msg .tag{display:block;font-family:var(--font-mono);font-size:9.5px;color:var(--muted-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.chip{font-family:var(--font-mono);font-size:11px;padding:6px 11px;border:1px solid var(--line);border-radius:16px;color:var(--muted);cursor:pointer;background:var(--void);}
+.chip:hover{border-color:var(--amber-dim);color:var(--amber);}
+.chat-input-row{display:flex;gap:8px;}
+.chat-input-row input{flex:1;padding:11px 14px;}
+
+.callout{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.55;background:rgba(242,169,59,0.03);}
+.callout b{color:var(--amber);}
+
+canvas{max-height:280px;}
+.loading{color:var(--muted);font-family:var(--font-mono);font-size:12px;padding:20px;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark">CR</div>
+      <div class="brand-text">COALRAIL AI<small>SIH1319 · Ministry of Coal · Smart Automation</small></div>
+    </div>
+    <div class="header-right">
+      <span class="sim-badge">Simulated data — MVP demo</span>
+      <span><span class="status-dot"></span>Optimizer online</span>
+      <span class="clock mono" id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="nav" id="nav">
+    <div class="nav-section">Control Room</div>
+    <div class="nav-item active" data-view="overview"><span class="nav-num">01</span>Network Overview</div>
+    <div class="nav-item" data-view="map"><span class="nav-num">02</span>Siding Map</div>
+    <div class="nav-item" data-view="forecast"><span class="nav-num">03</span>Demand Forecast</div>
+    <div class="nav-section">Scheduling</div>
+    <div class="nav-item" data-view="schedule"><span class="nav-num">04</span>Rake Schedule</div>
+    <div class="nav-item" data-view="compare"><span class="nav-num">05</span>Optimization Compare</div>
+    <div class="nav-item" data-view="whatif"><span class="nav-num">06</span>What-If / Delay View</div>
+    <div class="nav-section">Intelligence</div>
+    <div class="nav-item" data-view="copilot"><span class="nav-num">07</span>AI Copilot</div>
+    <div class="nav-item" data-view="analytics"><span class="nav-num">08</span>Analytics</div>
+  </div>
+
+  <div class="main" id="main">
+
+    <!-- 01 OVERVIEW -->
+    <div class="view active" id="view-overview">
+      <h1 class="view-title">Network Overview</h1>
+      <p class="view-sub">Live status of rakes and sidings across the coalfield cluster. Numbers refresh from the synthetic operational feed.</p>
+      <div class="flapboard" id="flapboard"></div>
+      <div class="grid grid-2">
+        <div class="panel">
+          <div class="panel-title">Rake Fleet Status</div>
+          <div id="rake-status-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Critical Sidings (attention needed)</div>
+          <div id="critical-sidings"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 MAP -->
+    <div class="view" id="view-map">
+      <h1 class="view-title">Siding Network Map</h1>
+      <p class="view-sub">Stock readiness, distance from the mine hub, and loading throughput for every siding in the cluster.</p>
+      <div class="panel">
+        <div class="panel-title">Coalfield Cluster — radial distance from mine hub</div>
+        <div class="netmap-wrap"><svg id="netmap" viewBox="0 0 900 560" width="100%"></svg></div>
+      </div>
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-title">Siding Register</div>
+        <table id="siding-table"><thead><tr>
+          <th>Siding</th><th>Grade</th><th>Stock</th><th>Capacity</th><th>Distance</th><th>Loading</th><th>Status</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <!-- 03 FORECAST -->
+    <div class="view" id="view-forecast">
+      <h1 class="view-title">Demand Forecast</h1>
+      <p class="view-sub">Trend + day-of-week seasonal model trained on 365 days of historical rake demand. Predicts requirement for the selected horizon.</p>
+      <div class="btn-row">
+        <label class="mono" style="font-size:12px;color:var(--muted);">Horizon:</label>
+        <select id="horizon-select">
+          <option value="7">Next 7 days</option>
+          <option value="14">Next 14 days</option>
+          <option value="30">Next 30 days</option>
+        </select>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Historical Demand (last 60 days) + Forecast</div>
+        <canvas id="forecast-chart"></canvas>
+      </div>
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-title">Forecast Table</div>
+        <table id="forecast-table"><thead><tr><th>Date</th><th>Predicted Rakes Required</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <!-- 04 SCHEDULE -->
+    <div class="view" id="view-schedule">
+      <h1 class="view-title">Rake Schedule Generator</h1>
+      <p class="view-sub">Select tomorrow's operating window and generate the optimal rake → siding schedule. The optimizer minimizes distance, loading delay, stock deficit and expected demurrage jointly.</p>
+      <div class="btn-row">
+        <label class="mono" style="font-size:12px;color:var(--muted);">Rakes to schedule:</label>
+        <select id="n-rakes-select">
+          <option value="6">6</option>
+          <option value="8" selected>8</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+        </select>
+        <button class="btn btn-primary" id="btn-generate">Generate Optimal Schedule</button>
+        <span class="mono" id="gen-status" style="font-size:11.5px;color:var(--muted);"></span>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Recommended Assignment <span id="rec-label" class="pill pill-green"></span></div>
+        <table id="schedule-table"><thead><tr>
+          <th>Rake</th><th>→ Siding</th><th>Distance</th><th>Loading</th><th>Stock</th><th>Exp. Waiting</th><th>Est. Demurrage</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <!-- 05 COMPARE -->
+    <div class="view" id="view-compare">
+      <h1 class="view-title">Optimization Comparison</h1>
+      <p class="view-sub">The optimized joint plan vs. two naive baselines (nearest-siding-only, highest-stock-only) — this is the demurrage-reduction story judges care about.</p>
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-title">Total Estimated Demurrage by Strategy</div>
+        <canvas id="compare-chart"></canvas>
+      </div>
+      <div class="grid grid-3" id="compare-cards"></div>
+      <div class="callout" style="margin-top:16px;" id="compare-explanation"></div>
+    </div>
+
+    <!-- 06 WHATIF -->
+    <div class="view" id="view-whatif">
+      <h1 class="view-title">What-If Simulation &amp; Delay View</h1>
+      <p class="view-sub">Change one siding's stock or loading time and watch the recommended schedule recompute live — this is the "winning moment" of the demo.</p>
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="btn-row" style="margin-bottom:0;">
+          <select id="whatif-siding"></select>
+          <label class="mono" style="font-size:12px;color:var(--muted);">New stock (t):</label>
+          <input type="number" id="whatif-stock" style="width:110px;" placeholder="e.g. 3000">
+          <label class="mono" style="font-size:12px;color:var(--muted);">New loading time (hr):</label>
+          <input type="number" id="whatif-loading" style="width:80px;" placeholder="e.g. 11">
+          <button class="btn btn-primary" id="btn-whatif">Apply &amp; Recompute</button>
+          <button class="btn" id="btn-whatif-reset">Reset</button>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="panel">
+          <div class="panel-title">Before</div>
+          <div id="whatif-before" class="loading">Generate a schedule first (tab 04) to compare.</div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">After What-If Change</div>
+          <div id="whatif-after" class="loading">Apply a change to see the recomputed plan.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 07 COPILOT -->
+    <div class="view" id="view-copilot">
+      <h1 class="view-title">AI Copilot</h1>
+      <p class="view-sub">Ask why a schedule was chosen. Answers are grounded in the optimizer's own numbers — the language layer explains, it never invents figures.</p>
+      <div class="panel">
+        <div class="chip-row" id="copilot-chips"></div>
+        <div class="chat-log" id="chat-log">
+          <div class="chat-msg ai"><span class="tag">Copilot</span>Generate a schedule, then ask me things like "Why this siding?" or "How much are we saving on demurrage?"</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask the AI Copilot…">
+          <button class="btn btn-primary" id="btn-chat-send">Ask</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 08 ANALYTICS -->
+    <div class="view" id="view-analytics">
+      <h1 class="view-title">Analytics</h1>
+      <p class="view-sub">Forecast accuracy vs. baseline, and impact of optimization on waiting time / demurrage.</p>
+      <div class="grid grid-4" id="analytics-kpis"></div>
+      <div class="grid grid-2" style="margin-top:16px;">
+        <div class="panel">
+          <div class="panel-title">Forecast Error — Model vs. Seasonal-Naive Baseline</div>
+          <canvas id="accuracy-chart"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Waiting Time — Optimized vs. Worst Baseline</div>
+          <canvas id="waiting-chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = ''; // same-origin
+let STATE = { sidings:[], rakes:[], lastSchedule:null, lastWhatif:null };
+const charts = {};
+
+function fmtINR(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+// ---------- Nav ----------
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('view-'+item.dataset.view).classList.add('active');
+  });
+});
+
+// ---------- Clock ----------
+function tickClock(){
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleTimeString('en-IN', {hour12:false});
+}
+setInterval(tickClock, 1000); tickClock();
+
+// ---------- Fetch helpers ----------
+async function getJSON(path){ const r = await fetch(API+path); return r.json(); }
+async function postJSON(path, body){ const r = await fetch(API+path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body||{})}); return r.json(); }
+
+// ---------- Overview ----------
+function statusPillClass(status){
+  if(status==='Ready') return 'pill-green';
+  if(status==='Low Stock') return 'pill-red';
+  return 'pill-amber';
+}
+function stockColor(ratio){
+  if(ratio>0.6) return 'var(--green)';
+  if(ratio>0.35) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function renderFlapboard(){
+  const avail = STATE.rakes.filter(r=>r.status==='Available').length;
+  const ready = STATE.sidings.filter(s=>s.status==='Ready').length;
+  const low = STATE.sidings.filter(s=>s.status==='Low Stock').length;
+  const totalStock = STATE.sidings.reduce((a,s)=>a+s.stock_tonnes,0);
+  const board = [
+    {label:'Available Rakes', value:avail, cls:'', sub:`of ${STATE.rakes.length} total fleet`},
+    {label:'Sidings Ready', value:ready, cls:'green', sub:`of ${STATE.sidings.length} sidings`},
+    {label:'Low Stock Alerts', value:low, cls: low>0 ? '' : 'green', sub:'sidings under 35% capacity'},
+    {label:'Total Coal Stock', value:(totalStock/1000).toFixed(0)+'k t', cls:'blue', sub:'across network'},
+  ];
+  document.getElementById('flapboard').innerHTML = board.map(b=>`
+    <div class="flap"><div class="flap-label">${b.label}</div><div class="flap-value ${b.cls}">${b.value}</div><div class="flap-sub">${b.sub}</div></div>
+  `).join('');
+}
+
+function renderRakeStatus(){
+  const groups = {};
+  STATE.rakes.forEach(r=>{ groups[r.status]=(groups[r.status]||0)+1; });
+  const colors = {Available:'var(--green)', 'En Route':'var(--blue)', Loading:'var(--amber)', Idle:'var(--muted)'};
+  let html = '';
+  Object.entries(groups).forEach(([k,v])=>{
+    const pct = Math.round(100*v/STATE.rakes.length);
+    html += `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;"><span>${k}</span><b class="mono">${v} rakes</b></div>
+      <div class="stockbar"><div class="stockbar-fill" style="width:${pct}%;background:${colors[k]||'var(--muted)'};"></div></div>
+    </div>`;
+  });
+  document.getElementById('rake-status-list').innerHTML = html;
+}
+
+function renderCriticalSidings(){
+  const crit = STATE.sidings.filter(s=>s.status!=='Ready').sort((a,b)=>(a.stock_tonnes/a.capacity_tonnes)-(b.stock_tonnes/b.capacity_tonnes));
+  if(!crit.length){ document.getElementById('critical-sidings').innerHTML = '<div class="loading">All sidings nominal.</div>'; return; }
+  document.getElementById('critical-sidings').innerHTML = crit.map(s=>{
+    const ratio = s.stock_tonnes/s.capacity_tonnes;
+    return `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">
+        <span>${s.siding_id} · ${s.name}</span><span class="pill ${statusPillClass(s.status)}">${s.status}</span>
+      </div>
+      <div class="stockbar"><div class="stockbar-fill" style="width:${Math.round(ratio*100)}%;background:${stockColor(ratio)};"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ---------- Siding map (radial network diagram) ----------
+function renderNetmap(){
+  const svg = document.getElementById('netmap');
+  const cx=450, cy=280, maxR=230;
+  const maxDist = Math.max(...STATE.sidings.map(s=>s.distance_km));
+  let html = '';
+  // rings
+  [0.33,0.66,1].forEach(f=>{
+    html += `<circle cx="${cx}" cy="${cy}" r="${maxR*f}" fill="none" stroke="#1a2130" stroke-width="1"/>`;
+  });
+  // mine hub
+  html += `<circle cx="${cx}" cy="${cy}" r="22" fill="#f2a93b" opacity="0.15"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="13" class="mine-badge" fill="#f2a93b"/>`;
+  html += `<text x="${cx}" y="${cy+32}" text-anchor="middle" class="node-label" fill="#f2a93b" font-weight="600">MINE HUB</text>`;
+
+  STATE.sidings.forEach((s,i)=>{
+    const angle = (i / STATE.sidings.length) * 2*Math.PI - Math.PI/2;
+    const r = 55 + (s.distance_km/maxDist) * (maxR-55);
+    const x = cx + r*Math.cos(angle);
+    const y = cy + r*Math.sin(angle);
+    const ratio = s.stock_tonnes/s.capacity_tonnes;
+    const color = ratio>0.6 ? '#35d399' : (ratio>0.35 ? '#f2a93b' : '#f14c4c');
+    const radius = 8 + 10*ratio;
+    html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#1e2634" stroke-width="1"/>`;
+    html += `<circle cx="${x}" cy="${y}" r="${radius}" fill="${color}" fill-opacity="0.85"/>`;
+    html += `<circle cx="${x}" cy="${y}" r="${radius}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
+    const labelY = y + (y>cy ? radius+16 : -radius-8);
+    html += `<text x="${x}" y="${labelY}" text-anchor="middle" class="node-label">${s.siding_id}</text>`;
+    html += `<text x="${x}" y="${labelY + (y>cy?12:-12)}" text-anchor="middle" class="node-value">${s.distance_km}km</text>`;
+  });
+  svg.innerHTML = html;
+}
+
+function renderSidingTable(){
+  const tbody = document.querySelector('#siding-table tbody');
+  tbody.innerHTML = STATE.sidings.map(s=>{
+    const ratio = s.stock_tonnes/s.capacity_tonnes;
+    return `<tr>
+      <td><b>${s.siding_id}</b><br><span style="color:var(--muted);font-size:11px;">${s.name}</span></td>
+      <td class="mono">${s.coal_grade}</td>
+      <td class="mono">${s.stock_tonnes.toLocaleString()} t
+        <div class="stockbar" style="width:80px;"><div class="stockbar-fill" style="width:${Math.round(ratio*100)}%;background:${stockColor(ratio)};"></div></div>
+      </td>
+      <td class="mono">${s.capacity_tonnes.toLocaleString()} t</td>
+      <td class="mono">${s.distance_km} km</td>
+      <td class="mono">${s.loading_time_hr} hr</td>
+      <td><span class="pill ${statusPillClass(s.status)}">${s.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ---------- Forecast ----------
+async function loadForecast(){
+  const horizon = document.getElementById('horizon-select').value;
+  const [hist, fc] = await Promise.all([getJSON('/api/demand-history?days=60'), getJSON('/api/forecast?horizon='+horizon)]);
+  const labels = [...hist.map(h=>h.date), ...fc.map(f=>f.date)];
+  const histData = [...hist.map(h=>h.rakes_demand), ...Array(fc.length).fill(null)];
+  const fcData = [...Array(hist.length-1).fill(null), hist[hist.length-1].rakes_demand, ...fc.map(f=>f.predicted_rakes)];
+
+  const ctx = document.getElementById('forecast-chart');
+  if(charts.forecast) charts.forecast.destroy();
+  charts.forecast = new Chart(ctx, {
+    type:'line',
+    data:{ labels, datasets:[
+      {label:'Historical demand', data:histData, borderColor:'#4fa3f7', backgroundColor:'rgba(79,163,247,0.08)', fill:true, tension:0.3, pointRadius:0, borderWidth:2},
+      {label:'Forecast', data:fcData, borderColor:'#f2a93b', borderDash:[5,4], backgroundColor:'rgba(242,169,59,0.06)', fill:true, tension:0.3, pointRadius:2, borderWidth:2},
+    ]},
+    options:{ responsive:true, interaction:{mode:'index',intersect:false},
+      scales:{ x:{ticks:{color:'#8695ab', maxTicksLimit:10, font:{family:'IBM Plex Mono',size:10}}, grid:{color:'#1a2130'}},
+               y:{ticks:{color:'#8695ab', font:{family:'IBM Plex Mono',size:10}}, grid:{color:'#1a2130'}}},
+      plugins:{legend:{labels:{color:'#e9edf4', font:{family:'Inter',size:11}}}} }
+  });
+
+  document.querySelector('#forecast-table tbody').innerHTML = fc.map(f=>`<tr><td class="mono">${f.date}</td><td class="mono">${f.predicted_rakes}</td></tr>`).join('');
+}
+
+// ---------- Schedule generation ----------
+function renderScheduleTable(rec){
+  document.getElementById('rec-label').textContent = rec.label;
+  document.querySelector('#schedule-table tbody').innerHTML = rec.assignments.map(a=>`
+    <tr>
+      <td class="mono">${a.rake_id}</td>
+      <td><b>${a.siding_id}</b> <span style="color:var(--muted);font-size:11px;">${a.siding_name}</span></td>
+      <td class="mono">${a.distance_km} km</td>
+      <td class="mono">${a.loading_time_hr} hr</td>
+      <td class="mono">${a.stock_tonnes.toLocaleString()} / ${a.capacity_tonnes.toLocaleString()} t</td>
+      <td class="mono">${a.expected_waiting_hr} hr</td>
+      <td class="mono" style="color:${a.estimated_demurrage_inr>0?'var(--red)':'var(--green)'}">${fmtINR(a.estimated_demurrage_inr)}</td>
+    </tr>`).join('');
+}
+
+async function generateSchedule(){
+  const btn = document.getElementById('btn-generate');
+  const statusEl = document.getElementById('gen-status');
+  btn.disabled = true; statusEl.textContent = 'Running optimizer…';
+  const n = parseInt(document.getElementById('n-rakes-select').value);
+  const result = await postJSON('/api/schedule/generate', {n_rakes:n, date: new Date(Date.now()+86400000).toISOString().slice(0,10)});
+  STATE.lastSchedule = result;
+  renderScheduleTable(result.recommended);
+  renderComparison(result);
+  statusEl.textContent = 'Done · ' + new Date().toLocaleTimeString('en-IN',{hour12:false});
+  btn.disabled = false;
+  populateCopilotChips(result);
+}
+
+// ---------- Comparison ----------
+function renderComparison(result){
+  const ctx = document.getElementById('compare-chart');
+  const labels = result.options.map(o=>o.label);
+  const data = result.options.map(o=>o.total_estimated_demurrage_inr);
+  if(charts.compare) charts.compare.destroy();
+  charts.compare = new Chart(ctx, {
+    type:'bar',
+    data:{ labels, datasets:[{ label:'Total estimated demurrage (₹)', data,
+      backgroundColor: result.options.map(o=>o===result.recommended? '#35d399':'#f14c4c'), borderRadius:5 }]},
+    options:{ responsive:true, plugins:{legend:{display:false}},
+      scales:{ x:{ticks:{color:'#8695ab',font:{family:'Inter',size:11}}, grid:{display:false}},
+               y:{ticks:{color:'#8695ab',font:{family:'IBM Plex Mono',size:10}}, grid:{color:'#1a2130'}} } }
+  });
+
+  document.getElementById('compare-cards').innerHTML = result.options.map(o=>`
+    <div class="opt-card ${o===result.recommended?'best':''}">
+      <div class="opt-title">${o.label}</div>
+      <div class="opt-stat"><span>Avg waiting</span><b>${o.avg_waiting_hr} hr</b></div>
+      <div class="opt-stat"><span>Total demurrage</span><b>${fmtINR(o.total_estimated_demurrage_inr)}</b></div>
+      <div class="opt-stat"><span>Rakes scheduled</span><b>${o.assignments.length}</b></div>
+    </div>`).join('');
+
+  document.getElementById('compare-explanation').innerHTML = `<b>Why this plan:</b> ${result.explanation}`;
+}
+
+// ---------- What-if ----------
+function populateWhatifSidingSelect(){
+  const sel = document.getElementById('whatif-siding');
+  sel.innerHTML = STATE.sidings.map(s=>`<option value="${s.siding_id}">${s.siding_id} — ${s.name}</option>`).join('');
+}
+
+function renderWhatifPanel(elId, result){
+  if(!result){ document.getElementById(elId).innerHTML = '<div class="loading">No data yet.</div>'; return; }
+  const rec = result.recommended;
+  document.getElementById(elId).innerHTML = `
+    <div class="opt-stat"><span>Recommended strategy</span><b>${rec.label}</b></div>
+    <div class="opt-stat"><span>Avg waiting</span><b>${rec.avg_waiting_hr} hr</b></div>
+    <div class="opt-stat"><span>Total demurrage</span><b style="color:${rec.total_estimated_demurrage_inr>0?'var(--red)':'var(--green)'}">${fmtINR(rec.total_estimated_demurrage_inr)}</b></div>
+    <div class="opt-stat"><span>Rakes scheduled</span><b>${rec.assignments.length}</b></div>
+  `;
+}
+
+async function applyWhatif(){
+  const siding_id = document.getElementById('whatif-siding').value;
+  const stockVal = document.getElementById('whatif-stock').value;
+  const loadVal = document.getElementById('whatif-loading').value;
+  if(!STATE.lastSchedule){ await generateSchedule(); }
+  renderWhatifPanel('whatif-before', STATE.lastSchedule);
+
+  const body = {siding_id, n_rakes: STATE.lastSchedule ? STATE.lastSchedule.recommended.assignments.length : 8};
+  if(stockVal) body.stock_tonnes = parseFloat(stockVal);
+  if(loadVal) body.loading_time_hr = parseFloat(loadVal);
+  const result = await postJSON('/api/whatif', body);
+  STATE.lastWhatif = result;
+  renderWhatifPanel('whatif-after', result);
+  renderComparison(result);
+  renderScheduleTable(result.recommended);
+}
+
+function resetWhatif(){
+  document.getElementById('whatif-stock').value='';
+  document.getElementById('whatif-loading').value='';
+  document.getElementById('whatif-after').innerHTML = '<div class="loading">Apply a change to see the recomputed plan.</div>';
+}
+
+// ---------- Copilot ----------
+function populateCopilotChips(result){
+  const chips = ['Why this plan?', 'How much are we saving on demurrage?'];
+  result.recommended.assignments.slice(0,4).forEach(a=>chips.push(`Why ${a.siding_id}?`));
+  document.getElementById('copilot-chips').innerHTML = chips.map(c=>`<div class="chip">${c}</div>`).join('');
+  document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click', ()=>{ askCopilot(c.textContent); }));
+}
+
+function appendChat(role, text){
+  const log = document.getElementById('chat-log');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.innerHTML = `<span class="tag">${role==='user'?'You':'Copilot'}</span>${text}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+async function askCopilot(q){
+  appendChat('user', q);
+  const res = await postJSON('/api/copilot', {question:q});
+  appendChat('ai', res.answer);
+}
+
+// ---------- Analytics ----------
+async function loadAnalytics(){
+  const kpis = await getJSON('/api/kpis');
+  const acc = kpis.forecast_accuracy;
+  const last = kpis.last_schedule;
+
+  const cards = [
+    {label:'Forecast MAPE (model)', value: acc.model.mape_pct+'%', cls:'green', sub:`vs ${acc.naive_baseline.mape_pct}% naive baseline`},
+    {label:'Forecast RMSE (model)', value: acc.model.rmse, cls:'blue', sub:`rakes/day, ${acc.holdout_days}-day holdout`},
+    {label:'Schedule Feasibility', value: kpis.schedule_feasibility_pct+'%', cls:'green', sub:'hard constraints satisfied'},
+    {label:'Waiting Time Reduction', value: last ? last.waiting_reduction_pct+'%':'—', cls:'', sub:'optimized vs worst baseline'},
+  ];
+  document.getElementById('analytics-kpis').innerHTML = cards.map(c=>`
+    <div class="flap"><div class="flap-label">${c.label}</div><div class="flap-value ${c.cls}">${c.value}</div><div class="flap-sub">${c.sub}</div></div>
+  `).join('');
+
+  const ctx1 = document.getElementById('accuracy-chart');
+  if(charts.accuracy) charts.accuracy.destroy();
+  charts.accuracy = new Chart(ctx1, { type:'bar',
+    data:{ labels:['MAE','RMSE','MAPE %'], datasets:[
+      {label:'Model', data:[acc.model.mae, acc.model.rmse, acc.model.mape_pct], backgroundColor:'#f2a93b', borderRadius:5},
+      {label:'Naive baseline', data:[acc.naive_baseline.mae, acc.naive_baseline.rmse, acc.naive_baseline.mape_pct], backgroundColor:'#3a4356', borderRadius:5},
+    ]},
+    options:{ responsive:true, plugins:{legend:{labels:{color:'#e9edf4'}}},
+      scales:{ x:{ticks:{color:'#8695ab'}, grid:{display:false}}, y:{ticks:{color:'#8695ab'}, grid:{color:'#1a2130'}} } }
+  });
+
+  const ctx2 = document.getElementById('waiting-chart');
+  if(charts.waiting) charts.waiting.destroy();
+  const wd = last ? [last.avg_waiting_hr_optimized, last.avg_waiting_hr_worst_baseline] : [0,0];
+  charts.waiting = new Chart(ctx2, { type:'bar',
+    data:{ labels:['Optimized','Worst baseline'], datasets:[{label:'Avg waiting (hr)', data:wd, backgroundColor:['#35d399','#f14c4c'], borderRadius:5}]},
+    options:{ responsive:true, plugins:{legend:{display:false}},
+      scales:{ x:{ticks:{color:'#8695ab'}, grid:{display:false}}, y:{ticks:{color:'#8695ab'}, grid:{color:'#1a2130'}} } }
+  });
+}
+
+// ---------- Init ----------
+async function init(){
+  [STATE.sidings, STATE.rakes] = await Promise.all([getJSON('/api/sidings'), getJSON('/api/rakes')]);
+  renderFlapboard(); renderRakeStatus(); renderCriticalSidings();
+  renderNetmap(); renderSidingTable();
+  populateWhatifSidingSelect();
+  await loadForecast();
+  document.getElementById('horizon-select').addEventListener('change', loadForecast);
+  document.getElementById('btn-generate').addEventListener('click', generateSchedule);
+  document.getElementById('btn-whatif').addEventListener('click', applyWhatif);
+  document.getElementById('btn-whatif-reset').addEventListener('click', resetWhatif);
+  document.getElementById('btn-chat-send').addEventListener('click', ()=>{
+    const inp = document.getElementById('chat-input');
+    if(inp.value.trim()){ askCopilot(inp.value.trim()); inp.value=''; }
+  });
+  document.getElementById('chat-input').addEventListener('keydown', e=>{ if(e.key==='Enter'){ document.getElementById('btn-chat-send').click(); } });
+
+  await generateSchedule(); // auto-generate an initial schedule so all tabs have data
+  await loadAnalytics();
+}
+init();
+</script>
+</body>
+</html>

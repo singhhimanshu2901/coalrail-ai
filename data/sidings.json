@@ -1,0 +1,122 @@
+[
+  {
+    "siding_id": "SD01",
+    "name": "Jagannath Siding",
+    "coal_grade": "G6",
+    "stock_tonnes": 9696,
+    "capacity_tonnes": 40000,
+    "distance_km": 66,
+    "loading_time_hr": 4.8,
+    "status": "Low Stock",
+    "lat": 20.9184,
+    "lon": 84.6262
+  },
+  {
+    "siding_id": "SD02",
+    "name": "Kaniha Junction",
+    "coal_grade": "G6",
+    "stock_tonnes": 30590,
+    "capacity_tonnes": 40000,
+    "distance_km": 110,
+    "loading_time_hr": 6.4,
+    "status": "Ready",
+    "lat": 19.999,
+    "lon": 84.9413
+  },
+  {
+    "siding_id": "SD03",
+    "name": "Talcher Yard",
+    "coal_grade": "G10",
+    "stock_tonnes": 4972,
+    "capacity_tonnes": 15000,
+    "distance_km": 38,
+    "loading_time_hr": 7.5,
+    "status": "Low Stock",
+    "lat": 20.6079,
+    "lon": 85.2085
+  },
+  {
+    "siding_id": "SD04",
+    "name": "Nandira Siding",
+    "coal_grade": "G7",
+    "stock_tonnes": 9989,
+    "capacity_tonnes": 30000,
+    "distance_km": 138,
+    "loading_time_hr": 10.0,
+    "status": "Low Stock",
+    "lat": 19.8972,
+    "lon": 84.5587
+  },
+  {
+    "siding_id": "SD05",
+    "name": "Bhubaneswari Siding",
+    "coal_grade": "G8",
+    "stock_tonnes": 20031,
+    "capacity_tonnes": 40000,
+    "distance_km": 62,
+    "loading_time_hr": 10.7,
+    "status": "Slow Loading",
+    "lat": 20.8527,
+    "lon": 85.77
+  },
+  {
+    "siding_id": "SD06",
+    "name": "Handidhua Yard",
+    "coal_grade": "G6",
+    "stock_tonnes": 3405,
+    "capacity_tonnes": 15000,
+    "distance_km": 79,
+    "loading_time_hr": 7.8,
+    "status": "Low Stock",
+    "lat": 21.5343,
+    "lon": 85.6264
+  },
+  {
+    "siding_id": "SD07",
+    "name": "Balram Siding",
+    "coal_grade": "G8",
+    "stock_tonnes": 21253,
+    "capacity_tonnes": 40000,
+    "distance_km": 83,
+    "loading_time_hr": 3.6,
+    "status": "Ready",
+    "lat": 21.4793,
+    "lon": 85.7482
+  },
+  {
+    "siding_id": "SD08",
+    "name": "Deulbera Junction",
+    "coal_grade": "G6",
+    "stock_tonnes": 26535,
+    "capacity_tonnes": 40000,
+    "distance_km": 108,
+    "loading_time_hr": 4.5,
+    "status": "Ready",
+    "lat": 21.5782,
+    "lon": 84.477
+  },
+  {
+    "siding_id": "SD09",
+    "name": "Samaleswari Yard",
+    "coal_grade": "G6",
+    "stock_tonnes": 10483,
+    "capacity_tonnes": 15000,
+    "distance_km": 45,
+    "loading_time_hr": 9.8,
+    "status": "Slow Loading",
+    "lat": 21.0086,
+    "lon": 84.8188
+  },
+  {
+    "siding_id": "SD10",
+    "name": "Lingaraj Siding",
+    "coal_grade": "G8",
+    "stock_tonnes": 11422,
+    "capacity_tonnes": 30000,
+    "distance_km": 81,
+    "loading_time_hr": 4.3,
+    "status": "Ready",
+    "lat": 20.4698,
+    "lon": 84.6706
+  }
+]
