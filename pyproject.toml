@@ -1,2 +1,15 @@
+[project]
+name = "coalrail-ai"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "pydantic>=2.6",
+    "psycopg[binary]>=3.1",
+]
+
 [tool.vercel]
 entrypoint = "backend.main:app"
